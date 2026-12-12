@@ -49,7 +49,7 @@ const $=q=>document.querySelector(q),key='baseline.v1',esc=x=>String(x).replaceA
 let prior
 try{prior=JSON.parse(localStorage.getItem(key)||'null')}catch{$('#notice').textContent='Storage unavailable. Session only.'}
 let s=prior||{plan:starter,next:0,history:[],rest:90},page='Train',choice='',metric='Top weight',audio
-function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{alert('Unable to save locally. Keep this page open and free up browser storage.')}}
+function save(){try{localStorage.setItem(key,JSON.stringify(s));window.queueSync?.()}catch{alert('Unable to save locally. Keep this page open and free up browser storage.')}}
 const btn=(label,action,c='')=>'<button class="'+c+'" onclick="'+action+'">'+label+'</button>',date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),sets=w=>w.ex.flatMap(e=>e.rows.filter(r=>r.done)),volume=rs=>Math.round(rs.reduce((v,r)=>v+r.kg*r.reps,0)*100)/100
 function go(p){page=p;render();scrollTo(0,0)}
 function last(name){return s.history.flatMap(w=>w.ex).find(e=>e.name===name&&e.rows.some(r=>r.done))?.rows.filter(r=>r.done)||[]}
@@ -66,10 +66,10 @@ function finish(discard){
  delete s.active;s.until=0;save();tick();go(discard?'Train':'History')
 }
 function rest(sec){s.until=sec?Date.now()+sec*1000:0;save();tick()}
-function tick(){
+let lastAlarm=0; function tick(){
  let el=$('.timer'),n=Math.ceil((s.until-Date.now())/1000)
  if(!s.until){el.innerHTML='';return}
- if(n<=0&&s.until>0){s.until=-1;save();if(audio){let o=audio.createOscillator(),g=audio.createGain();g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.35)}}
+ if(n<=0&&s.until>0&&lastAlarm!==s.until){lastAlarm=s.until;if(audio&&n>=-2){let o=audio.createOscillator(),g=audio.createGain();g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.35)}}
  el.innerHTML='<b>'+(n>0?'Rest '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'Rest complete')+'</b>'+btn('+15 s','rest('+Math.max(0,n)+'+15)')+btn(n>0?'Skip':'Close','rest(0)')
 }
 function check(i,j){

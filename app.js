@@ -62,7 +62,7 @@ function finish(discard){
  let w=s.active,n=sets(w).length
  if(!discard&&!n)return alert('Check at least one set first.')
  if(!confirm(discard?'Discard this workout?':'Save '+n+' checked sets and finish? Unchecked sets will be omitted.'))return
- if(!discard){w.end=Date.now();w.ex.forEach(e=>e.rows=e.rows.filter(r=>r.done));s.history.unshift(w);s.next=(w.i+1)%parse(s.plan).length}
+ if(!discard){w.end=Date.now();w.ex.forEach(e=>e.rows=e.rows.filter(r=>r.done));s.history.unshift(w);const days=parse(s.plan),i=days.findIndex(d=>d.name===w.name);s.next=i<0?0:(i+1)%days.length}
  delete s.active;s.until=0;save();tick();go(discard?'Train':'History')
 }
 function rest(sec){s.until=sec?Date.now()+sec*1000:0;save();tick()}
@@ -122,7 +122,14 @@ function session(w){
 }
 function importPlan(){
  let t=$('textarea').value
- try{let days=parse(t);if(confirm('Replace split with '+days.length+' days and restart at day 1? History is preserved.')){selected=null;s.plan=t;s.next=0;save();go('Train')}}catch(e){$('#error').textContent=e.message}
+ try{
+   const days=parse(t),nextName=parse(s.plan)[s.next]?.name
+   selected=null
+   s.next=Math.max(0,days.findIndex(d=>d.name===nextName))
+   s.plan=t
+   save()
+   go('Train')
+ }catch(e){$('#error').textContent=e.message}
 }
 function progress(){
  const names=[...new Set(s.history.flatMap(w=>w.ex.filter(e=>e.rows.length).map(e=>e.name)))].sort()
@@ -141,7 +148,7 @@ function historyPage(){
 function render(){
  $('nav').innerHTML=['Train','Plan','Progress','History'].map(p=>btn(icon(p)+p,"go('"+p+"')",page===p?'on':'')).join('')
  $('main').className=page==='Train'&&!s.active?'':'focus'
- $('main').innerHTML=page==='Train'?(s.active?session(s.active):home(parse(s.plan))):page==='Plan'?`<h1>Workout plan</h1><p>Paste your full split below. Use a heading for each day and one exercise per line, like Bench press 3x6-8.</p><textarea spellcheck="false" aria-label="Plan" ${s.active?'readonly':''}>${esc(s.plan)}</textarea><p id="error"></p>${s.active?'Finish or discard your session to edit.':btn('Save plan','importPlan()','primary')}`:page==='Progress'?progress():historyPage()
+ $('main').innerHTML=page==='Train'?(s.active?session(s.active):home(parse(s.plan))):page==='Plan'?`<h1>Workout plan</h1><p>Paste your full split below. Use a heading for each day and one exercise per line, like Bench press 3x6-8.</p><textarea spellcheck="false" aria-label="Plan">${esc(s.plan)}</textarea><p id="error"></p>${s.active?'<p>Changes apply to future workouts. Your current sets stay as they are.</p>':''}${btn('Save plan','importPlan()','primary')}`:page==='Progress'?progress():historyPage()
 }
 render();tick();setInterval(tick,1000)
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js')

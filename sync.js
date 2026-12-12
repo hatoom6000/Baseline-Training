@@ -24,9 +24,9 @@
  <button id="exportLog">Download device backup</button>
  <button id="importLog">Restore backup</button><input hidden type="file" accept=".json" id="backup">`
  panel.querySelectorAll('input,button').forEach(el=>el.style.margin='5px 0')
- const defaults={host:'',pub:''}
+ const defaults={host:'https://weetsprcyskvhtctrcts.supabase.co',pub:''}
  for(const id of ['host','pub']) $('#'+id).value=defaults[id]||localStorage.getItem('baseline.'+id)||''
- $('#config').hidden=!!defaults.host
+ $('#config').hidden=!!defaults.pub
  function status(label,message){
    button.textContent=label
    $('#status').textContent=message

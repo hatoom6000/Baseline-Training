@@ -4,11 +4,10 @@ Use Sync to connect your devices. Without sign-in the training log stays in the 
 
 ## One-time setup for the owner
 
-1. Sign in at https://supabase.com/dashboard and create a project.
-2. Open SQL Editor, choose New query, paste [setup.sql](setup.sql) and run it once.
-3. In Authentication, open Users and choose Add user, then Create new user. Enter your email and a new training password. Select Auto Confirm User for your own email. You can disable new signups under Authentication settings.
-4. Copy the project URL and publishable key from Connect or Project Settings. The key begins with sb_publishable_. Never put a secret key, service role key or database password in this app.
-5. On the device with your workouts, open Sync and download a backup. Enter the URL, publishable key, email and training password. Wait for Synced before signing in on your other device.
+1. Run [setup.sql](setup.sql) once in the project SQL Editor if the training_logs table does not exist yet.
+2. The project address and publishable key are already configured. On your device with workouts, open Sync and download a backup.
+3. Enter your email and a new password, choose Create account and confirm the email. Return to the app and sign in. Wait for Synced.
+4. Sign in with the same account on the other device.
 
 ## Daily use
 

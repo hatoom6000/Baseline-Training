@@ -16,7 +16,7 @@
  <input required placeholder="Publishable key" aria-label="Publishable key" id="pub"></fieldset>
  <input required type="email" placeholder="Email" autocomplete="username" id="email">
  <input required type="password" placeholder="Password" autocomplete="current-password" id="pass">
- <button class="primary">Sign in</button></form>
+ <button class="primary">Sign in</button><button value="signup">Create account</button></form>
  <div id="connected"><p id="account"></p><button id="retry">Sync now</button>
  <div id="resolve"><p>Both copies changed. Choosing one replaces the other, including its history and active session. Download each copy first if you need both.</p>
  <button id="local">Keep this device</button><button id="remote">Use cloud copy</button></div>
@@ -24,7 +24,7 @@
  <button id="exportLog">Download device backup</button>
  <button id="importLog">Restore backup</button><input hidden type="file" accept=".json" id="backup">`
  panel.querySelectorAll('input,button').forEach(el=>el.style.margin='5px 0')
- const defaults={host:'https://weetsprcyskvhtctrcts.supabase.co',pub:''}
+ const defaults={host:'https://weetsprcyskvhtctrcts.supabase.co',pub:'sb_publishable_7jyHEelGGJjkZza4Y6bbIQ_nxftbVrz'}
  for(const id of ['host','pub']) $('#'+id).value=defaults[id]||localStorage.getItem('baseline.'+id)||''
  $('#config').hidden=!!defaults.pub
  function status(label,message){
@@ -77,7 +77,15 @@
    if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(host)||!pub.startsWith('sb_publishable_'))return status('Sync','Check your project URL and publishable key.')
    busy=true
    try{
-     await login({host,pub},'password',{email:$('#email').value.trim(),password:$('#pass').value})
+     const credentials={email:$('#email').value.trim(),password:$('#pass').value}
+     if(e.submitter?.value==='signup'){
+       const result=await request({host,pub},'/auth/v1/signup','POST',credentials)
+       if(!result.access_token){
+         $('#pass').value=''
+         return status('Sign in','Check your email for a confirmation link, then return here and sign in. If you already have an account, sign in directly.')
+       }
+     }
+     await login({host,pub},'password',credentials)
      $('#pass').value=''
      localStorage.setItem('baseline.host',host);localStorage.setItem('baseline.pub',pub)
      status('Syncing','Checking for changes…')
@@ -124,7 +132,7 @@
      conflict=null
      status(snapshot()===JSON.parse(localStorage.getItem(baseKey)).payload?'Synced':'Pending','Last checked '+new Date().toLocaleTimeString())
    }catch(e){
-     status('Pending',navigator.onLine?'Sync paused. Check the database setup or disconnect and sign in again.':'Offline. Changes stay here until reconnecting.')
+     status('Pending',e.message==='404'?'Run setup.sql in Supabase SQL Editor to enable sync.':navigator.onLine?'Sync paused. Check the database setup or disconnect and sign in again.':'Offline. Changes stay here until reconnecting.')
    }finally{busy=false}
  }
  $('#local').onclick=()=>{if(conflict){download(conflict.payload,'cloud');sync('local')}}
